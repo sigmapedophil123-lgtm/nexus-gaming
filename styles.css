@@ -3,3 +3,46 @@
 .sound-toggle{border:1px solid #38576a;background:#172b38;color:#bde8fa;padding:8px 10px;border-radius:5px;font-size:9px;font-weight:800;letter-spacing:.5px;cursor:pointer;white-space:nowrap}.sound-toggle:hover{border-color:#75c9f0;background:#23465b}.sound-toggle.muted{color:#81939c;border-color:#34434b}
 .card{box-shadow:0 8px 24px #0002}.cover{isolation:isolate;background-image:radial-gradient(circle at 50% 50%,#ffffff18,transparent 58%),var(--cover)}.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffffff12,transparent 45%,#0004);z-index:-1}.cover{font-size:60px;text-shadow:0 5px 20px #0008}.card:hover .cover{filter:saturate(1.2) brightness(1.08)}.play{transition:.18s}.play:hover{background:#397da2;box-shadow:0 0 16px #66c0f455}
 @media(max-width:750px){.sound-toggle{font-size:0;padding:8px}.sound-toggle::first-letter{font-size:15px}}
+
+/* Cosmic Clicker: premium idle-game interface */
+.cosmic-game{width:min(720px,100%);max-height:620px;overflow:auto;padding:2px 4px 12px;color:#eaf5ff;scrollbar-color:#456b91 #101d31}
+.cosmic-top{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border:1px solid #38577a;border-radius:12px;background:linear-gradient(120deg,#172e4d,#29234f 65%,#183b55);box-shadow:0 10px 35px #02091688}
+.cosmic-top small,.cosmic-rate small{display:block;color:#9ebbd6;font-size:9px;letter-spacing:1.5px;font-weight:800}
+.cosmic-top strong{display:block;font:700 34px "Space Grotesk";color:#fff;text-shadow:0 0 22px #73c9ff88}
+.cosmic-top span{font-size:9px;letter-spacing:2px;color:#7fdcff}
+.cosmic-rate{text-align:right}.cosmic-rate b{display:block;font:700 20px "Space Grotesk";color:#a7f3df;margin:4px 0}
+.cosmic-orbit{height:220px;position:relative;display:grid;place-items:center;overflow:hidden;margin:12px 0;border-radius:13px;border:1px solid #344d77;background:radial-gradient(ellipse at 50% 50%,#3e347d 0%,#1b2451 38%,#0b172b 78%)}
+.cosmic-stars{position:absolute;inset:0;background-image:radial-gradient(#d5f1ff 1px,transparent 1.5px),radial-gradient(#8acaff 1px,transparent 1.5px);background-size:39px 39px,67px 67px;background-position:4px 8px,22px 33px;opacity:.5}
+.cosmic-planet{position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#f4d5ff 0,#a57cf3 13%,#554bb5 42%,#1b245e 70%);box-shadow:inset -18px -20px 35px #080e34,0 0 45px #9276ff88,0 0 90px #3c9bff33;animation:cos-float 5s ease-in-out infinite}
+.cosmic-planet:before{content:"";position:absolute;width:220px;height:55px;left:-25px;top:57px;border:5px solid #a8c9ff99;border-left-color:#e3c8ff;border-right-color:#6b9cff;border-radius:50%;transform:rotate(-23deg);box-shadow:0 0 15px #8acbff88}
+.cosmic-planet>span{position:absolute;left:42%;top:38%;color:#fff;font-size:24px;text-shadow:0 0 20px white}
+.cosmic-core{position:relative;z-index:2;width:112px;height:112px;border-radius:50%;border:1px solid #ffffff99;background:radial-gradient(circle at 35% 25%,#fff5ff,#9a8bff 22%,#514bb0 68%,#24275e);color:white;box-shadow:0 0 25px #a18dffbb,inset 0 0 20px #ffffff55;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s}
+.cosmic-core:hover{transform:scale(1.07);filter:brightness(1.13)}.cosmic-core:active{transform:scale(.94)}.cosmic-core span{font-size:35px;text-shadow:0 0 15px white}.cosmic-core small{font-size:7px;letter-spacing:1px;font-weight:900}
+.cosmic-level{position:absolute;bottom:10px;font-size:8px;letter-spacing:1.5px;color:#b8c8ed}
+.cosmic-float{position:absolute;z-index:4;top:40%;font:700 15px "Space Grotesk";font-style:normal;color:#fff4a8;text-shadow:0 0 12px #fff;pointer-events:none;animation:cos-rise .9s ease-out forwards}
+@keyframes cos-rise{to{transform:translateY(-65px);opacity:0}}@keyframes cos-float{50%{transform:translateY(-7px) rotate(3deg)}}
+.cosmic-tabs{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;color:#8fd9ff;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.cosmic-tabs span+span{color:#7894b5;font-size:8px}
+.cosmic-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cosmic-item{display:flex;align-items:center;gap:9px;padding:10px;background:linear-gradient(130deg,#192c45,#17243b);border:1px solid #304767;border-radius:8px;min-width:0}
+.cosmic-item-icon{font-size:24px;width:34px;height:38px;display:grid;place-items:center;background:#26375b;border-radius:7px;flex-shrink:0}
+.cosmic-item-info{min-width:0;flex:1}.cosmic-item-info b,.cosmic-item-info small,.cosmic-item-info em{display:block}.cosmic-item-info b{font:600 11px "Space Grotesk";color:#eaf5ff}.cosmic-item-info small{font-size:8px;color:#8ea8c4;line-height:1.35;margin:3px 0}.cosmic-item-info em{font-size:8px;color:#8ee4d0;font-style:normal}
+.cosmic-item>button{background:#315c86;border:1px solid #6b9cc5;border-radius:6px;color:white;padding:7px 8px;cursor:pointer;min-width:61px}.cosmic-item>button b,.cosmic-item>button small{display:block}.cosmic-item>button b{font-size:9px}.cosmic-item>button small{font-size:8px;margin-top:3px}.cosmic-item>button:disabled,.cosmic-upgrade-grid button:disabled{opacity:.38;filter:grayscale(.7);cursor:not-allowed}
+.cosmic-upgrades{margin-top:15px;padding:12px;border:1px solid #354969;border-radius:9px;background:#121f34}.cosmic-upgrades h3{margin:0 0 10px;font:700 10px "Space Grotesk";letter-spacing:1.4px;color:#c5d6ff}
+.cosmic-upgrade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.cosmic-upgrade-grid button{padding:10px 7px;background:linear-gradient(145deg,#28375e,#242747);border:1px solid #505c91;border-radius:7px;color:#f0edff;font-size:16px;cursor:pointer}.cosmic-upgrade-grid button b,.cosmic-upgrade-grid button small{display:block}.cosmic-upgrade-grid button b{font:600 9px "Space Grotesk";margin:4px 0}.cosmic-upgrade-grid button small{font-size:7px;line-height:1.4;color:#aab8df}
+.cosmic-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 3px 0;color:#6e8aa6;font-size:8px;letter-spacing:1px}.cosmic-footer button{border:0;background:none;color:#a77c91;font-size:8px;cursor:pointer}
+#stage:has(.cosmic-game){display:block;background:radial-gradient(ellipse at 50% 0,#1d2c50,#091321 70%);padding:14px}
+.card{position:relative;background:linear-gradient(150deg,#1d3040,#111d2a);border:1px solid #30495c;border-radius:10px;box-shadow:0 9px 26px #0003;transition:transform .22s,border-color .22s,box-shadow .22s}
+.card:hover{transform:translateY(-6px);border-color:#76bce5;box-shadow:0 16px 35px #0007,0 0 0 1px #76bce522}
+.cover{height:150px;overflow:hidden;background-image:radial-gradient(ellipse at 50% 42%,#ffffff26,transparent 55%),linear-gradient(135deg,#172d48,#1d4960);font-size:61px;transition:filter .25s}
+.cover:after{width:125px;height:125px;border:1px solid #ffffff42;box-shadow:0 0 30px #ffffff13,inset 0 0 25px #ffffff0d;transition:transform .4s}
+.card:hover .cover:after{transform:scale(1.18) rotate(18deg)}
+.card:nth-child(4n+1) .cover{background-image:radial-gradient(ellipse at 50% 42%,#76e6d933,transparent 58%),var(--cover)}
+.card:nth-child(4n+2) .cover{background-image:radial-gradient(ellipse at 50% 42%,#a78bfa44,transparent 58%),var(--cover)}
+.card:nth-child(4n+3) .cover{background-image:radial-gradient(ellipse at 50% 42%,#ffb86b33,transparent 58%),var(--cover)}
+.card:nth-child(4n) .cover{background-image:radial-gradient(ellipse at 50% 42%,#fb83bd33,transparent 58%),var(--cover)}
+.card-info{padding:13px 13px 14px}.card-title{font-size:14px;letter-spacing:.1px}.desc{font-size:10px;line-height:1.6;color:#9ab0bf;min-height:32px}.tag{border:1px solid #ffffff28;backdrop-filter:blur(8px);font-weight:800}
+.play{border-radius:5px;padding:8px 12px;background:linear-gradient(135deg,#2c6286,#24465a);border-color:#5686a5;letter-spacing:.4px}
+.fav{backdrop-filter:blur(8px);width:30px;height:30px;font-size:16px}
+.stage{background:radial-gradient(ellipse at 50% 0,#172d42,#08131d 75%);border-color:#38536a}
+@media(max-width:620px){.cosmic-shop{grid-template-columns:1fr}.cosmic-upgrade-grid{grid-template-columns:1fr}.cosmic-item-info small{font-size:9px}.cosmic-orbit{height:195px}.cosmic-planet{width:145px;height:145px}.cosmic-planet:before{width:190px;left:-22px;top:48px}}
