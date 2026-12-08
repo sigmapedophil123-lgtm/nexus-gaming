@@ -60,9 +60,11 @@ function finishSession(){
  if(profile.dailyDay!==day){profile.dailyDay=day;profile.dailyGames=[];profile.rewardedToday=[]}
  let reward=0;
  if(seconds>=20&&!profile.rewardedToday.includes(id)){reward=Math.min(60,5+Math.floor(seconds/10)*2);profile.rewardedToday.push(id)}
- if(!profile.dailyGames.includes(id))profile.dailyGames.push(id);
- profile.totalGames++;
- if(profile.lastDay!==day){const prev=new Date(day+"T12:00:00");prev.setDate(prev.getDate()-1);const yesterday=prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0")+"-"+String(prev.getDate()).padStart(2,"0");profile.streak=profile.lastDay===yesterday?profile.streak+1:1;profile.lastDay=day}
+ if(seconds>=20){
+  if(!profile.dailyGames.includes(id))profile.dailyGames.push(id);
+  profile.totalGames++;
+  if(profile.lastDay!==day){const prev=new Date(day+"T12:00:00");prev.setDate(prev.getDate()-1);const yesterday=prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0")+"-"+String(prev.getDate()).padStart(2,"0");profile.streak=profile.lastDay===yesterday?profile.streak+1:1;profile.lastDay=day}
+ }
  if(profile.dailyGames.length>=3&&!profile.dailyGames.includes("daily-bonus")){profile.dailyGames.push("daily-bonus");reward+=50;profileToast("DAILY QUEST COMPLETE · +"+reward+" XP")}else if(reward)profileToast("SESSION COMPLETE · +"+reward+" XP");
  profile.xp+=reward;saveProfile();profileUI();
 }
