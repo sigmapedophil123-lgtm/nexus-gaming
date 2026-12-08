@@ -38,6 +38,34 @@ const games=[
 ];
 const $=s=>document.querySelector(s);let view="home",category="All",query="",sort="popular",active=null,clean=null;
 let soundOn=true,audioCtx=null;
+const PROFILE_KEY="sigeon-player-profile-v2";
+let profile={xp:0,totalGames:0,streak:0,lastDay:"",dailyDay:"",dailyGames:[],rewardedToday:[]};
+try{profile={...profile,...JSON.parse(localStorage.getItem(PROFILE_KEY)||"{}")}}catch(e){}
+let sessionStarted=0;
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function saveProfile(){localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}
+function profileLevel(){return Math.floor(Math.sqrt(Math.max(0,profile.xp)/180))+1}
+function profileProgress(){const level=profileLevel();return {level,now:profile.xp-(level-1)*(level-1)*180,next:level*level*180}}
+function profileUI(){
+ const p=profileProgress(),el=$("#playerLevel"),bar=$("#playerProgress"),xp=$("#playerXp"),quest=$("#dailyQuest");
+ if(el)el.textContent="LVL "+p.level;
+ if(bar)bar.style.width=Math.min(100,p.now/(p.next-(p.level-1)*(p.level-1)*180)*100)+"%";
+ if(xp)xp.textContent=profile.xp+" XP";
+ if(quest){if(profile.dailyDay!==todayKey()){profile.dailyDay=todayKey();profile.dailyGames=[];profile.rewardedToday=[];saveProfile()}quest.textContent="DAILY QUEST · PLAY 3 DIFFERENT GAMES · "+Math.min(3,profile.dailyGames.length)+"/3"+(profile.dailyGames.length>=3?" · COMPLETE ✓":"")}
+}
+function profileToast(message){let t=$("#profileToast");if(!t){t=document.createElement("div");t.id="profileToast";document.body.appendChild(t)}t.textContent=message;t.classList.add("show");clearTimeout(profileToast.timer);profileToast.timer=setTimeout(()=>t.classList.remove("show"),2600)}
+function finishSession(){
+ if(!active||!sessionStarted)return;
+ const id=active,seconds=Math.max(0,Math.floor((Date.now()-sessionStarted)/1000)),day=todayKey();sessionStarted=0;
+ if(profile.dailyDay!==day){profile.dailyDay=day;profile.dailyGames=[];profile.rewardedToday=[]}
+ let reward=0;
+ if(seconds>=20&&!profile.rewardedToday.includes(id)){reward=Math.min(60,5+Math.floor(seconds/10)*2);profile.rewardedToday.push(id)}
+ if(!profile.dailyGames.includes(id))profile.dailyGames.push(id);
+ profile.totalGames++;
+ if(profile.lastDay!==day){const prev=new Date(day+"T12:00:00");prev.setDate(prev.getDate()-1);const yesterday=prev.getFullYear()+"-"+String(prev.getMonth()+1).padStart(2,"0")+"-"+String(prev.getDate()).padStart(2,"0");profile.streak=profile.lastDay===yesterday?profile.streak+1:1;profile.lastDay=day}
+ if(profile.dailyGames.length>=3&&!profile.dailyGames.includes("daily-bonus")){profile.dailyGames.push("daily-bonus");reward+=50;profileToast("DAILY QUEST COMPLETE · +"+reward+" XP")}else if(reward)profileToast("SESSION COMPLETE · +"+reward+" XP");
+ profile.xp+=reward;saveProfile();profileUI();
+}
 function tone(freq=440,duration=.07,type="sine",volume=.045){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
 document.addEventListener("click",e=>{if(e.target.closest("button"))tone(e.target.closest("[data-play]")?620:420,.055,"triangle",.025)});
 
@@ -84,8 +112,8 @@ document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{view="dis
 $("#search").oninput=e=>{query=e.target.value.toLowerCase();render()};$("#sort").onchange=e=>{sort=e.target.value;render()};
 $("#games").onclick=e=>{let f=e.target.closest("[data-fav]"),p=e.target.closest("[data-play]");if(f){let id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem("nx-favs",JSON.stringify(favs));render()}if(p)openGame(p.dataset.play)};
 $("#explore").onclick=()=>$("#sectionTitle").scrollIntoView({behavior:"smooth"});
-function openGame(id){active=id;recent=[id,...recent.filter(x=>x!==id)].slice(0,15);localStorage.setItem("nx-recent",JSON.stringify(recent));let g=games.find(x=>x.id===id);$("#gameTitle").textContent=g.name;$("#description").textContent=g.desc;$("#playing").textContent="NOW PLAYING · "+g.cat.toUpperCase();$("#overlay").classList.add("open");launch(id)}
-function closeGame(){if(clean)clean();clean=null;$("#stage").innerHTML="";$("#overlay").classList.remove("open");active=null}
+function openGame(id){active=id;sessionStarted=Date.now();recent=[id,...recent.filter(x=>x!==id)].slice(0,15);localStorage.setItem("nx-recent",JSON.stringify(recent));let g=games.find(x=>x.id===id);$("#gameTitle").textContent=g.name;$("#description").textContent=g.desc;$("#playing").textContent="NOW PLAYING · "+g.cat.toUpperCase();$("#overlay").classList.add("open");launch(id)}
+function closeGame(){finishSession();if(clean)clean();clean=null;$("#stage").innerHTML="";$("#overlay").classList.remove("open");active=null}
 $("#close").onclick=closeGame;$("#overlay").onclick=e=>{if(e.target.id==="overlay")closeGame()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGame()});$("#restart").onclick=()=>active&&launch(active);
 function menu(title,desc,label,fn){$("#stage").innerHTML='<div class="menu"><h3>'+title+'</h3><p>'+desc+'</p><button id="startGame">'+label+'</button></div>';$("#startGame").onclick=fn}
 function canvas(w=500,h=340){$("#stage").innerHTML='<canvas width="'+w+'" height="'+h+'"></canvas>';return $("#stage canvas")}
@@ -619,4 +647,5 @@ draw();
 });
 }
 
+profileUI();
 render();
