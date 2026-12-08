@@ -133,7 +133,7 @@ const stages=[
 {length:2100,plats:[[0,310,130],[170,250,90],[320,190,90],[470,245,90],[620,175,95],[780,225,95],[940,155,95],[1100,215,95],[1260,145,95],[1420,205,95],[1580,140,95],[1740,220,100],[1910,285,230]],gems:[[205,215],[355,155],[510,210],[665,140],[825,190],[985,120],[1145,180],[1305,110],[1465,170],[1625,105],[1790,185],[2000,250]],enemies:[[560,217],[900,127],[1370,177],[1790,192]],checkpoint:1100}
 ];
 let world;
-function load(n){level=n;world=stages[level];cam=0;p={x:45,y:240,vx:0,vy:0,on:false,inv:1.2};world.gems=world.gems.map(([x,y])=>({x,y,got:false}));world.enemies=world.enemies.map(([x,y])=>({x,y,base:y,dir:1,alive:true}));}
+function load(n){level=n;world=stages[level];cam=0;p={x:45,y:240,vx:0,vy:0,on:false,inv:1.2};world.gems=world.gems.map(([x,y])=>({x,y,got:false}));world.enemies=world.enemies.map(([x,y])=>({x,y,base:y,startX:x,dir:1,alive:true}));}
 function kd(e){keys[e.key.toLowerCase()]=true;if(e.code==="Space"||e.key.startsWith("Arrow"))e.preventDefault()}function ku(e){keys[e.key.toLowerCase()]=false}
 window.addEventListener("keydown",kd);window.addEventListener("keyup",ku);
 function finish(){alive=false;g.fillStyle="#081323dd";g.fillRect(0,0,600,360);g.textAlign="center";g.fillStyle="#9af4cb";g.font="bold 32px sans-serif";g.fillText("SKYBOUND COMPLETE!",300,145);g.fillStyle="white";g.font="bold 20px sans-serif";g.fillText("GEMS "+score+" · ALL 3 STAGES CLEARED",300,190);g.font="15px sans-serif";g.fillText("YOU MADE IT TO THE SUMMIT.",300,225)}
@@ -142,7 +142,7 @@ let dir=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);p.vx=dir*230;
 let oldY=p.y;p.vy=Math.min(650,p.vy+1250*dt);p.y+=p.vy*dt;p.on=false;
 for(const q of world.plats){let [px,py,pw]=q;if(p.vy>=0&&p.x+19>px&&p.x+3<px+pw&&oldY+27<=py&&p.y+27>=py){p.y=py-27;p.vy=0;p.on=true}}
 for(const gem of world.gems)if(!gem.got&&Math.hypot(p.x+10-gem.x,p.y+12-gem.y)<24){gem.got=true;score+=1;tone(900,.06)}
-for(const e of world.enemies){if(!e.alive)continue;e.x+=e.dir*75*dt;if(Math.abs(e.x-e.startX||0)>60)e.dir*=-1;if(Math.hypot(p.x+10-e.x,p.y+14-e.y)<25){if(p.vy>80&&p.y+27<e.y+20){e.alive=false;p.vy=-300;score+=2}else if(p.inv<=0){lives--;p.inv=1.4;p.vy=-220;if(lives<=0){alive=false;break}}}}
+for(const e of world.enemies){if(!e.alive)continue;e.x+=e.dir*75*dt;if(Math.abs(e.x-e.startX)>60)e.dir*=-1;if(Math.hypot(p.x+10-e.x,p.y+14-e.y)<25){if(p.vy>80&&p.y+27<e.y+20){e.alive=false;p.vy=-300;score+=2}else if(p.inv<=0){lives--;p.inv=1.4;p.vy=-220;if(lives<=0){alive=false;break}}}}
 if(p.y>410){lives--;p.x=Math.max(cam+30,world.checkpoint-80);p.y=130;p.vy=0;p.inv=1.5;if(lives<=0){alive=false}}
 if(p.x>world.length-65){if(level===2){finish();return}else{score+=5;load(level+1)}}
 cam=Math.max(0,Math.min(world.length-600,p.x-210));
