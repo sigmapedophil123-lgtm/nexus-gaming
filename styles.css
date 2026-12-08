@@ -123,3 +123,41 @@ footer{padding:24px 0 30px;color:#839caf}
 @media(max-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:750px){.sidebar{width:68px;padding:20px 8px}.brand{font-size:0;margin-bottom:35px}.brand b{font-size:20px}.side-label,.side-bottom{display:none}.sidebar nav{margin-bottom:20px}.sidebar nav button{font-size:0;text-align:center;padding:13px 0}.sidebar nav button::first-letter{font-size:17px}main{margin-left:68px;padding:0 15px}main>header{margin:0 -15px;padding:0 15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{padding-top:28px}.hero{padding:28px 22px}.hero-logo{right:3%;opacity:.3}}
 @media(max-width:480px){.grid{gap:10px}.cover{height:112px}.card-info{padding:9px}.desc{font-size:9px}.intro h1{font-size:25px}.hero h2{font-size:30px}.extra-hud{padding:9px 7px}.extra-hud b{font-size:16px}.extra-arena{min-height:205px;padding:15px}}
+
+/* Upgraded arcade controls and responsive game layouts */
+.snake-shell,.pong-shell{width:min(760px,100%);margin:0 auto;color:#eaf5ff}
+.snake-hud,.pong-hud{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 15px;margin-bottom:10px;border:1px solid #35516c;border-radius:10px;background:linear-gradient(120deg,#172e49,#1d2547);font-size:10px;letter-spacing:1px;color:#a8c6df}
+.snake-hud b,.pong-hud b{display:block;color:#fff;font:700 21px "Space Grotesk";margin-top:3px}
+#snakeCanvas,.pong-shell canvas{display:block;width:100%;height:auto;border:1px solid #31516b;border-radius:12px;background:#071521;box-shadow:0 12px 36px #0005;touch-action:none}
+.snake-controls,.pong-options{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.snake-controls button,.pong-options button,.pong-options select{border:1px solid #42698b;border-radius:7px;background:#1a3550;color:#eaf5ff;padding:9px 13px;font-weight:800;cursor:pointer}
+.snake-controls>div{display:flex;gap:5px}.snake-controls button[data-dir]{min-width:42px}
+.snake-help,.pong-help{color:#91abc3;text-align:center;font-size:11px;line-height:1.5}
+.pong-options label{color:#9dbbd3;font-size:10px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:7px}
+.pong-options select{padding:8px}.pong-message{text-align:center;color:#8fdcff;font-size:11px;font-weight:800;letter-spacing:1.4px;min-height:20px;margin-top:8px}
+.cosmic-upgraded{max-height:760px}
+.cosmic-nav{display:flex;gap:6px;margin:8px 0 12px;padding:5px;background:#0d1b2c;border:1px solid #2e4564;border-radius:9px}
+.cosmic-nav button{flex:1;padding:10px 6px;border:0;border-radius:6px;background:transparent;color:#91aac4;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer}
+.cosmic-nav button.active{background:linear-gradient(120deg,#315c86,#4c478a);color:white;box-shadow:0 3px 14px #0004}
+.cosmic-boost-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #42537b;border-radius:8px;background:linear-gradient(100deg,#272c52,#183b52);color:#c6d9f4;font-size:10px}
+.cosmic-boost-row button,.cosmic-prestige button,.cosmic-upgrades>button{border:1px solid #6b9cc5;border-radius:6px;background:#315c86;color:#fff;padding:8px 12px;font-size:9px;font-weight:900;cursor:pointer}
+.cosmic-boost-row button:disabled,.cosmic-prestige button:disabled{opacity:.4;cursor:not-allowed}
+.cosmic-buy-modes{display:flex;align-items:center;gap:6px;margin:0 0 9px;color:#8ea8c4;font-size:9px;font-weight:900}
+.cosmic-buy-modes button{border:1px solid #385878;background:#172a42;color:#9ebbd6;border-radius:5px;padding:6px 12px;font-size:9px;font-weight:900}
+.cosmic-buy-modes button.selected{background:#386b98;color:white;border-color:#82c7ef}
+.cosmic-item.owned{border-color:#3e6e75}
+.cosmic-research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cosmic-tech,.cosmic-achievement{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px;border:1px solid #304968;border-radius:8px;background:#182941}
+.cosmic-tech b,.cosmic-tech small,.cosmic-achievement b,.cosmic-achievement small{display:block}
+.cosmic-tech b,.cosmic-achievement b{font-size:11px;color:#eaf5ff}
+.cosmic-tech small,.cosmic-achievement small{font-size:9px;color:#91abc4;margin-top:4px}
+.cosmic-tech button{flex-shrink:0;border:1px solid #577fa3;border-radius:6px;padding:7px;background:#315c86;color:white;font-size:9px;font-weight:900}
+.cosmic-tech button:disabled{opacity:.45}
+.cosmic-subtext{color:#9db5ce;font-size:11px;line-height:1.5}
+.cosmic-prestige{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cosmic-prestige strong{font:700 32px "Space Grotesk";color:#e4c5ff}
+.cosmic-prestige span{flex:1;color:#a6bad1;font-size:9px;font-weight:900;letter-spacing:1px}
+.cosmic-achievements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cosmic-achievement{display:block}.cosmic-achievement.done{border-color:#5a9c83;background:#193b3a}
+.cosmic-progress{height:9px;border-radius:9px;background:#263a54;overflow:hidden}.cosmic-progress span{display:block;height:100%;background:linear-gradient(90deg,#61d7ce,#8cbaff);border-radius:9px}
+@media(max-width:560px){.snake-hud,.pong-hud{font-size:8px;padding:9px 7px}.snake-hud b,.pong-hud b{font-size:16px}.cosmic-shop,.cosmic-research-grid,.cosmic-achievements{grid-template-columns:1fr}.cosmic-boost-row{align-items:flex-start;flex-direction:column}.cosmic-tech{align-items:flex-start}.cosmic-prestige{align-items:flex-start;flex-direction:column}}
