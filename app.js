@@ -145,7 +145,7 @@ function quickArcade(id){
  function hud(){const s=$("#extraScore"),t=$("#extraTime"),r=$("#extraRound");if(s)s.textContent=score;if(t)t.textContent=time;if(r)r.textContent=round+1}
  function finish(){stopped=true;clearInterval(interval);clearTimeout(timeout);const play=$("#extraPlay");if(play)play.innerHTML='<div class="extra-result"><strong>'+score+'</strong><span>POINTS</span><p>'+(score>=15?"LEGENDARY RUN!":score>=7?"NICE WORK!":"GOOD TRY — RUN IT BACK")+'</p></div>';const p=$("#extraPrompt");if(p)p.textContent="CHALLENGE COMPLETE";const b=$("#extraStart");if(b){b.textContent="PLAY AGAIN";b.onclick=start}}
  function start(){clearInterval(interval);clearTimeout(timeout);score=0;time=20;round=0;step=0;sequence=[];stopped=false;active=true;shell();$("#extraStart").hidden=true;hud();interval=setInterval(()=>{time--;hud();if(time<=0)finish()},1000);next()}
- function point(n=1){if(stopped)return;score+=n;round++;hud();next()}
+ function point(n=1){if(stopped)return;clearTimeout(timeout);score+=n;round++;hud();next()}
  function next(){
   if(stopped)return;
   const play=$("#extraPlay"),prompt=$("#extraPrompt"),note=$("#extraNote");if(!play)return;
