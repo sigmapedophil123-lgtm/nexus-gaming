@@ -159,25 +159,64 @@ load(0);raf=requestAnimationFrame(frame);clean=()=>{alive=false;cancelAnimationF
 });
 }
 function towerdef(){
-menu("LAST STAND TD","Defend the base through 8 escalating waves. Click a build pad to place a turret; click a turret to upgrade it. Each upgrade adds damage, range and fire rate.","START DEFENCE",()=>{
-const c=canvas(600,360),g=c.getContext("2d");let towers=[],enemies=[],shots=[],gold=120,lives=15,kills=0,wave=1,spawned=0,spawnTimer=0,between=0,raf,alive=true,last=0,selected=-1;
-const pads=[{x:165,y:100},{x:290,y:260},{x:430,y:105},{x:470,y:270},{x:95,y:245},{x:275,y:115},{x:390,y:220}],path=[{x:-15,y:180},{x:150,y:180},{x:150,y:40},{x:360,y:40},{x:360,y:310},{x:615,y:310}];
-function makeEnemy(){let armored=wave>=4&&Math.random()<.28,fast=wave>=3&&Math.random()<.28;enemies.push({x:-15,y:180,hp:(armored?5:3)+Math.floor(wave*.65),max:(armored?5:3)+Math.floor(wave*.65),route:0,speed:(fast?88:52)+wave*3,reward:armored?24:15})}
-function draw(){g.fillStyle="#101e30";g.fillRect(0,0,600,360);g.fillStyle="#1d513f";g.fillRect(0,0,600,360);g.strokeStyle="#806e52";g.lineWidth=44;g.lineCap="round";g.beginPath();path.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.strokeStyle="#c1aa7b";g.lineWidth=2;g.setLineDash([9,12]);g.stroke();g.setLineDash([]);
-pads.forEach((p,i)=>{let t=towers.find(t=>t.pad===i);g.fillStyle=t?"#315a75":"#254b50";g.beginPath();g.arc(p.x,p.y,22,0,7);g.fill();g.strokeStyle=selected===i?"#ffe28a":"#6c9eac";g.lineWidth=selected===i?4:2;g.stroke();g.fillStyle="white";g.font="18px sans-serif";g.textAlign="center";g.fillText(t?"🔫":"＋",p.x,p.y+7);if(t){g.fillStyle="#ffe28a";g.font="11px sans-serif";g.fillText("LV "+t.level,p.x,p.y+36)}}); 
-enemies.forEach(e=>{g.fillStyle=e.max>5?"#b58cff":"#ff7186";g.beginPath();g.arc(e.x,e.y,12,0,7);g.fill();g.fillStyle="#18283b";g.fillRect(e.x-10,e.y-19,20,4);g.fillStyle="#82edb5";g.fillRect(e.x-10,e.y-19,20*Math.max(0,e.hp/e.max),4)});
-shots.forEach(s=>{g.fillStyle="#ffe38b";g.beginPath();g.arc(s.x,s.y,4,0,7);g.fill()});
-g.textAlign="left";g.fillStyle="white";g.font="bold 15px sans-serif";g.fillText("GOLD "+gold+"   BASE "+lives+"   WAVE "+wave+"/8   KILLS "+kills,14,23);g.font="12px sans-serif";g.fillStyle="#c6d9e8";g.fillText("BUILD: 45G   UPGRADE: "+(selected>=0&&towers.find(t=>t.pad===selected)?(35*towers.find(t=>t.pad===selected).level)+"G":"CLICK A TURRET"),14,344);
+menu("LAST STAND TD: FRONTIER WAR","A full tower-defence campaign. Build four tower classes, upgrade and sell them, trigger tactical abilities and survive 12 increasingly brutal waves. Choose a tower, then click a build pad.","DEPLOY DEFENCES",()=>{
+const c=canvas(720,420),g=c.getContext("2d");
+let towers=[],enemies=[],shots=[],effects=[],gold=260,lives=25,kills=0,wave=1,spawned=0,spawnTimer=0,between=0,raf,alive=true,last=0,selected=-1,build="rapid",freezeUntil=0,bombReady=true,bombCooldown=0,score=0,bossSpawned=false;
+const pads=[{x:145,y:95},{x:245,y:300},{x:335,y:105},{x:435,y:300},{x:525,y:105},{x:615,y:300},{x:190,y:205},{x:390,y:205},{x:570,y:205},{x:285,y:365},{x:500,y:365}];
+const path=[{x:-18,y:205},{x:105,y:205},{x:105,y:45},{x:310,y:45},{x:310,y:350},{x:500,y:350},{x:500,y:145},{x:740,y:145}];
+const specs={
+rapid:{name:"Rapid",cost:55,damage:1,range:145,rate:.27,color:"#64d8f4",desc:"Fast fire · reliable"},
+sniper:{name:"Sniper",cost:90,damage:5,range:265,rate:1.25,color:"#ffe08a",desc:"Long range · heavy hit"},
+splash:{name:"Cannon",cost:125,damage:3,range:155,rate:1.05,color:"#ff9a76",desc:"Explosive area damage"},
+frost:{name:"Frost",cost:100,damage:0,range:135,rate:.8,color:"#a6baff",desc:"Slows enemy groups"}
+};
+const fmt=n=>Math.floor(n).toLocaleString();
+function makeEnemy(){
+let type="grunt",hp=3+wave*1.25,speed=47+wave*1.5,reward=12+wave;
+if(wave%5===0&&spawned===0){type="boss";hp=95+wave*22;speed=24+wave*.5;reward=110+wave*5;bossSpawned=true}
+else if(wave>=3&&Math.random()<.25){type="runner";hp=2+wave*.65;speed=100+wave*2;reward=17+wave}
+else if(wave>=2&&Math.random()<.24){type="tank";hp=12+wave*3.2;speed=25+wave*.7;reward=25+wave*2}
+enemies.push({x:-18,y:205,hp,max:hp,speed,reward,type,route:0,slow:0,dead:false});
 }
-function frame(t){if(!alive)return;let dt=Math.min(.04,(t-last)/1000||0);last=t;
-if(spawned<5+wave*2){spawnTimer+=dt;if(spawnTimer>.72){spawnTimer=0;makeEnemy();spawned++}}else if(enemies.length===0){between+=dt;if(between>2){if(wave===8){alive=false;draw();g.fillStyle="#07111ddd";g.fillRect(0,0,600,360);g.fillStyle="#9af4c8";g.font="bold 30px sans-serif";g.textAlign="center";g.fillText("BASE SECURED!",300,175);g.fillStyle="white";g.font="17px sans-serif";g.fillText("8 WAVES CLEARED · "+kills+" ENEMIES DEFEATED",300,208);return}wave++;spawned=0;between=0;gold+=35}}
-enemies.forEach(e=>{let target=path[Math.min(e.route+1,path.length-1)],dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);if(d<4){e.route++;if(e.route>=path.length-1){e.hp=0;lives--}}else{e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt}});
-towers.forEach(t=>{t.cool-=dt;if(t.cool<=0){let e=enemies.filter(e=>e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<t.range).sort((a,b)=>b.route-a.route)[0];if(e){shots.push({x:t.x,y:t.y,target:e,damage:t.damage});t.cool=t.rate}}});
-shots.forEach(s=>{let e=s.target;if(!e||e.hp<=0){s.dead=true;return}let dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);if(d<9){e.hp-=s.damage;s.dead=true;if(e.hp<=0){gold+=e.reward;kills++}}else{s.x+=dx/d*310*dt;s.y+=dy/d*310*dt}});shots=shots.filter(s=>!s.dead);enemies=enemies.filter(e=>e.hp>0);
-draw();if(lives<=0){alive=false;g.fillStyle="#07111ddd";g.fillRect(0,0,600,360);g.fillStyle="#ff9ba7";g.font="bold 30px sans-serif";g.textAlign="center";g.fillText("BASE DESTROYED",300,175);g.fillStyle="white";g.font="17px sans-serif";g.fillText("REACHED WAVE "+wave+" · "+kills+" KILLS",300,208);return}
+function targetFor(t){return enemies.filter(e=>e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<t.range).sort((a,b)=>b.route-a.route||b.x-a.x)[0]}
+function hit(e,damage){if(!e||e.hp<=0)return;e.hp-=damage;if(e.hp<=0){gold+=e.reward;kills++;score+=e.reward;effects.push({x:e.x,y:e.y,r:8,life:.35,color:"#ffd889"})}}
+function draw(){
+g.fillStyle="#101e2b";g.fillRect(0,0,720,420);
+g.fillStyle="#173c35";for(let y=0;y<420;y+=28)for(let x=0;x<720;x+=28){g.fillStyle=((x+y)/28)%2?"#194236":"#1c493b";g.fillRect(x,y,27,27)}
+g.strokeStyle="#735d48";g.lineWidth=52;g.lineCap="round";g.lineJoin="round";g.beginPath();path.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();
+g.strokeStyle="#b49b72";g.lineWidth=2;g.setLineDash([12,13]);g.stroke();g.setLineDash([]);
+g.fillStyle="#9f4f55";g.fillRect(660,119,60,52);g.fillStyle="#ffe6cb";g.font="bold 12px sans-serif";g.fillText("BASE",672,149);
+pads.forEach((p,i)=>{const t=towers.find(z=>z.pad===i);g.fillStyle=t?"#253b55":"#264f53";g.beginPath();g.arc(p.x,p.y,22,0,Math.PI*2);g.fill();g.strokeStyle=selected===i?"#fff0a0":"#648d91";g.lineWidth=selected===i?4:2;g.stroke();if(t){g.fillStyle=specs[t.type].color;g.beginPath();g.arc(p.x,p.y,10,0,Math.PI*2);g.fill();g.strokeStyle=specs[t.type].color;g.lineWidth=2;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+Math.cos(t.angle)*15,p.y+Math.sin(t.angle)*15);g.stroke();g.fillStyle="#fff";g.font="10px sans-serif";g.textAlign="center";g.fillText("L"+t.level,p.x,p.y+34)}else{g.fillStyle="#c1d9d2";g.font="bold 20px sans-serif";g.textAlign="center";g.fillText("+",p.x,p.y+7)}});
+enemies.forEach(e=>{g.fillStyle=e.type==="boss"?"#c17bff":e.type==="tank"?"#ed965e":e.type==="runner"?"#ffe17d":"#f0788a";g.beginPath();g.arc(e.x,e.y,e.type==="boss"?17:e.type==="tank"?13:10,0,Math.PI*2);g.fill();g.fillStyle="#182334";g.fillRect(e.x-14,e.y-(e.type==="boss"?26:19),28,4);g.fillStyle="#8ff0b6";g.fillRect(e.x-14,e.y-(e.type==="boss"?26:19),28*Math.max(0,e.hp/e.max),4);if(e.type==="boss"){g.fillStyle="white";g.font="bold 9px sans-serif";g.textAlign="center";g.fillText("BOSS",e.x,e.y+3)}});
+shots.forEach(s=>{g.fillStyle=s.color;g.beginPath();g.arc(s.x,s.y,s.radius||4,0,Math.PI*2);g.fill()});
+effects.forEach(e=>{g.globalAlpha=Math.max(0,e.life/.35);g.strokeStyle=e.color;g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r,0,Math.PI*2);g.stroke();g.globalAlpha=1});
+if(Date.now()<freezeUntil){g.fillStyle="#a6caff22";g.fillRect(0,0,720,420)}
+g.textAlign="left";g.fillStyle="white";g.font="bold 16px sans-serif";g.fillText("GOLD "+fmt(gold)+"   BASE "+lives+"   WAVE "+wave+"/12   KILLS "+kills,14,22);
+g.font="12px sans-serif";g.fillStyle="#c7d9e7";g.fillText("SCORE "+fmt(score)+"  ·  "+(spawned<8+wave*2?"ENEMIES INCOMING":"WAVE CLEARING"),14,41);
+}
+function ui(){
+const panel='<div class="extra-hud" style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px">'+Object.entries(specs).map(([id,t])=>'<button class="extra-action" data-build="'+id+'" style="border-color:'+(build===id?t.color:"#466477")+'">'+t.name+' · '+t.cost+'G</button>').join("")+'<button class="extra-action" id="tdUpgrade">UPGRADE SELECTED</button><button class="extra-action" id="tdSell">SELL SELECTED</button><button class="extra-action" id="tdFreeze">FREEZE FIELD · 90G</button><button class="extra-action" id="tdBomb">ORBITAL STRIKE · 140G</button></div><p id="tdInfo" style="color:#b9d1e1;text-align:center;font-size:13px;margin:8px 0">Select a tower type, then click an empty pad. Select a built tower to upgrade or sell it.</p>';
+$("#stage").insertAdjacentHTML("beforeend",panel);
+$("#stage").querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>{build=b.dataset.build;uiRefresh()});
+$("#tdUpgrade").onclick=()=>{let t=towers.find(z=>z.pad===selected);if(t&&t.level<5&&gold>=t.upCost){gold-=t.upCost;t.level++;t.damage=t.type==="frost"?0:t.damage+(t.type==="sniper"?3:t.type==="splash"?2:1);t.range+=t.type==="sniper"?22:12;t.rate=Math.max(.16,t.rate*.88);t.upCost=Math.floor(t.upCost*1.65);uiRefresh()}};
+$("#tdSell").onclick=()=>{let i=towers.findIndex(z=>z.pad===selected);if(i>=0){gold+=Math.floor(towers[i].spent*.65);towers.splice(i,1);selected=-1;uiRefresh()}};
+$("#tdFreeze").onclick=()=>{if(gold>=90&&Date.now()>freezeUntil){gold-=90;freezeUntil=Date.now()+4500;effects.push({x:360,y:205,r:180,life:.35,color:"#a6caff"});uiRefresh()}};
+$("#tdBomb").onclick=()=>{if(gold>=140&&bombCooldown<=0){gold-=140;bombCooldown=18;enemies.slice().forEach(e=>hit(e,e.type==="boss"?30:999));effects.push({x:360,y:205,r:260,life:.35,color:"#ffb26d"});uiRefresh()}};
+}
+function uiRefresh(){const inf=$("#tdInfo");if(inf){let t=towers.find(z=>z.pad===selected);inf.textContent=t?specs[t.type].name+" tower · Level "+t.level+"/5 · Damage "+(t.type==="frost"?"slow":t.damage)+" · Range "+Math.round(t.range)+" · Upgrade "+t.upCost+"G":"Build "+specs[build].name+" towers, or select an existing tower.";}}
+function frame(t){
+if(!alive)return;let dt=Math.min(.04,(t-last)/1000||0);last=t;
+if(spawned<8+wave*2){spawnTimer+=dt;if(spawnTimer>.68){spawnTimer=0;makeEnemy();spawned++}}
+else if(enemies.length===0){between+=dt;if(between>2.5){if(wave>=12){alive=false;draw();g.fillStyle="#07111ddd";g.fillRect(0,0,720,420);g.textAlign="center";g.fillStyle="#a1f3c6";g.font="bold 36px sans-serif";g.fillText("FRONTIER SAVED!",360,185);g.fillStyle="white";g.font="18px sans-serif";g.fillText("12 WAVES · "+kills+" KILLS · SCORE "+fmt(score),360,220);return}wave++;spawned=0;between=0;bossSpawned=false;gold+=45+wave*8;}}
+enemies.forEach(e=>{if(e.hp<=0)return;if(Date.now()<freezeUntil){e.slow=.45}else e.slow=Math.max(0,e.slow-dt);let target=path[Math.min(e.route+1,path.length-1)],dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);if(d<4){e.route++;if(e.route>=path.length-1){e.hp=0;lives--}}else{let slow=Date.now()<freezeUntil?.12:e.slow>0?.48:1;e.x+=dx/d*e.speed*slow*dt;e.y+=dy/d*e.speed*slow*dt}});
+towers.forEach(t=>{t.cool-=dt;if(t.cool<=0){let e=targetFor(t);if(e){t.angle=Math.atan2(e.y-t.y,e.x-t.x);let sp=specs[t.type];shots.push({x:t.x,y:t.y,target:e,damage:t.damage,type:t.type,color:sp.color,speed:t.type==="sniper"?520:t.type==="rapid"?430:300,radius:t.type==="splash"?6:4});t.cool=t.rate}}});
+shots.forEach(s=>{let e=s.target;if(!e||e.hp<=0){s.dead=true;return}let dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);if(d<9){s.dead=true;if(s.type==="frost"){e.slow=2.2;effects.push({x:e.x,y:e.y,r:18,life:.35,color:"#a6caff"})}else if(s.type==="splash"){enemies.forEach(o=>{if(Math.hypot(o.x-e.x,o.y-e.y)<55)hit(o,s.damage)});effects.push({x:e.x,y:e.y,r:55,life:.35,color:"#ffb26d"})}else hit(e,s.damage)}else{s.x+=dx/d*s.speed*dt;s.y+=dy/d*s.speed*dt}});
+shots=shots.filter(s=>!s.dead);enemies=enemies.filter(e=>e.hp>0);effects.forEach(e=>{e.life-=dt;e.r+=180*dt});effects=effects.filter(e=>e.life>0);bombCooldown=Math.max(0,bombCooldown-dt);
+draw();if(lives<=0){alive=false;g.fillStyle="#07111ddd";g.fillRect(0,0,720,420);g.textAlign="center";g.fillStyle="#ff9aa8";g.font="bold 36px sans-serif";g.fillText("THE FRONTIER FELL",360,185);g.fillStyle="white";g.font="18px sans-serif";g.fillText("REACHED WAVE "+wave+" · "+kills+" KILLS · SCORE "+fmt(score),360,220);return}
 raf=requestAnimationFrame(frame)}
-function click(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*360/r.height,i=pads.findIndex(p=>Math.hypot(x-p.x,y-p.y)<25);if(i<0)return;selected=i;let t=towers.find(t=>t.pad===i);if(!t&&gold>=45){gold-=45;towers.push({x:pads[i].x,y:pads[i].y,pad:i,level:1,damage:1,range:145,rate:.72,cool:0})}else if(t&&gold>=35*t.level&&t.level<5){gold-=35*t.level;t.level++;t.damage++;t.range+=18;t.rate=Math.max(.22,t.rate*.86)}draw()}
-c.addEventListener("click",click);draw();raf=requestAnimationFrame(frame);clean=()=>{alive=false;cancelAnimationFrame(raf);c.removeEventListener("click",click)};
+function click(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*420/r.height,i=pads.findIndex(p=>Math.hypot(x-p.x,y-p.y)<25);if(i<0)return;selected=i;let tower=towers.find(z=>z.pad===i);if(!tower){let spec=specs[build];if(gold>=spec.cost){gold-=spec.cost;towers.push({x:pads[i].x,y:pads[i].y,pad:i,type:build,level:1,damage:spec.damage,range:spec.range,rate:spec.rate,cool:0,angle:-Math.PI/2,upCost:Math.floor(spec.cost*.8),spent:spec.cost})}}uiRefresh()}
+c.addEventListener("click",click);ui();uiRefresh();draw();raf=requestAnimationFrame(frame);
+clean=()=>{alive=false;cancelAnimationFrame(raf);c.removeEventListener("click",click)};
 });
 }
 function dungeon(){
