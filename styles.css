@@ -260,3 +260,35 @@ body:has(.overlay.open){overflow:hidden}
   .game-info p:not(.eyebrow){margin:3px 0}
   .stage canvas{max-height:44vh}
 }
+
+/* Reliable, reachable exit button and rebuilt fighting/evolution games */
+#overlay{z-index:1000}
+#overlay.open{display:flex}
+#overlay .window>header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
+#close{position:relative;z-index:60;display:inline-grid!important;place-items:center;min-width:48px!important;min-height:44px!important;padding:0 12px!important;background:#9f3347!important;border:1px solid #ff8194!important;color:#fff!important;border-radius:8px!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation}
+#close:hover{background:#d0445c!important;transform:scale(1.04)}
+.sg-game{max-width:100%;text-align:center}
+.sg-game canvas{display:block;width:100%;height:auto;max-height:none!important;aspect-ratio:760/420;border:1px solid #5b497d;border-radius:12px;background:#100e20;touch-action:pan-y}
+.sg-picks,.sg-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:9px 0}
+.sg-controls button{min-width:88px;padding:10px 12px;touch-action:manipulation}
+.sg-status{min-height:22px;margin:10px 0;color:#d9c6ff;font-size:11px;font-weight:800}
+.sg-help{font-size:10px;color:#a99ac5;line-height:1.5}
+.verity-wrap{background:radial-gradient(ellipse at 50% 0,#5d4c1c,#111b2b 75%);border:1px solid #8e783a;border-radius:14px;padding:16px}
+.verity-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.verity-stat{background:#1d2b37;border:1px solid #66562e;border-radius:8px;padding:9px;font-size:9px;color:#cbbd91}
+.verity-stat b{display:block;color:#fff;font-size:17px;margin-top:4px}
+.verity-showcase{padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:9px}
+.verity-form{font-size:12px;letter-spacing:2px;color:#ffe68b;font-weight:900}
+#vCanvas{display:block;width:min(100%,520px);height:auto;max-height:none!important;border-radius:12px;border:1px solid #78642d;box-shadow:0 8px 30px #0005}
+.verity-train{border:1px solid #ffe28a;border-radius:8px;padding:12px 22px;background:linear-gradient(135deg,#987125,#66501d);color:#fff;font-size:11px;font-weight:900;letter-spacing:.8px;cursor:pointer}
+.verity-train:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.verity-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.verity-panel{background:#172536;border:1px solid #394d5e;border-radius:10px;padding:12px;text-align:left}
+.verity-panel h3{margin:0 0 8px;font-size:11px;letter-spacing:1px;color:#ffe08a}
+.verity-panel p{font-size:10px;color:#b8c5d2;line-height:1.5}
+.verity-panel button{width:100%;margin-top:7px;padding:10px;border:1px solid #967b37;border-radius:7px;background:linear-gradient(130deg,#80652c,#4e492d);color:#fff;font-weight:900;font-size:10px;cursor:pointer}
+.verity-panel button:disabled{opacity:.4;cursor:not-allowed}
+.verity-bar{height:10px;border-radius:8px;background:#344354;overflow:hidden}
+.verity-bar i{display:block;height:100%;background:linear-gradient(90deg,#f6bd42,#fff09b)}
+.verity-foot{font-size:9px;color:#9eafbf;margin-top:10px}
+@media(max-width:560px){.verity-grid{grid-template-columns:1fr}.verity-stats{grid-template-columns:repeat(2,1fr)}.sg-controls button{min-width:76px;padding:10px 8px;font-size:9px}}
