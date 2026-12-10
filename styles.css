@@ -406,3 +406,19 @@ body:has(.overlay.open){overflow:hidden}
 @media(max-width:520px){.account-profile-card{padding:22px}.account-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-stat b{font-size:20px}}
 
 .cosmic-prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;padding:14px;border:1px solid #6f63d8;border-radius:14px;background:linear-gradient(135deg,#171b43,#25245a);color:#f6f3ff}.cosmic-prizes>b,.cosmic-prizes>small{grid-column:1/-1}.cosmic-prizes>b{font-size:11px;letter-spacing:1.5px;color:#c9baff}.cosmic-prizes>span{padding:9px 5px;text-align:center;border-radius:9px;background:#ffffff12;font-weight:800;font-size:12px}.cosmic-prizes>small{color:#b7b6d6;font-size:11px}@media(max-width:480px){.cosmic-prizes{grid-template-columns:1fr}.cosmic-prizes>b,.cosmic-prizes>small{grid-column:auto}}.cosmic-prize-tag{display:block;margin-top:3px;color:#ffe29a;font-size:10px;font-weight:900;letter-spacing:.5px}
+
+/* THE LAST SIGNAL — psychological horror game */
+.last-signal{background:radial-gradient(ellipse at 50% 0%,#1d2027,#08090d 70%);border:1px solid #343039;color:#e8e3df;padding:clamp(12px,2vw,22px);border-radius:16px;overflow:hidden}
+.ls-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.ls-top small{font:800 10px monospace;letter-spacing:2px;color:#b56a72}
+.ls-top h2{font:900 clamp(24px,4vw,36px) monospace;letter-spacing:2px;margin:5px 0;color:#f0e9e5;text-shadow:0 0 18px #9f243c}
+.ls-top p{color:#aaa2a0;margin:0;font-size:13px}
+.ls-objective{display:grid;gap:7px;text-align:right;font:800 12px monospace;white-space:nowrap;color:#e6c77e}
+#lsCanvas{display:block;width:100%;height:auto;max-height:58vh;background:#030407;border:1px solid #343039;image-rendering:pixelated}
+.ls-readout{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;color:#c7c0bd;font:700 11px monospace;min-height:38px}
+#lsThreat{color:#e7d4c2}
+.ls-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ls-actions button{background:#211c21;border:1px solid #5b444b;color:#f0dfe0;padding:10px 14px;border-radius:8px;font:800 11px monospace;letter-spacing:.5px;cursor:pointer}
+.ls-actions button:hover{background:#44202a;border-color:#bd5968}
+.last-signal .og-help{color:#8f8889;font-size:11px}
+@media(max-width:560px){.ls-top{flex-direction:column}.ls-objective{display:flex;justify-content:space-between;width:100%;text-align:left}.ls-readout{flex-direction:column}.ls-actions button{flex:1;min-width:110px}}
