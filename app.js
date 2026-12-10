@@ -120,7 +120,7 @@ document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{view="dis
 $("#search").oninput=e=>{query=e.target.value.toLowerCase();render()};$("#sort").onchange=e=>{sort=e.target.value;render()};
 $("#games").onclick=e=>{let f=e.target.closest("[data-fav]"),p=e.target.closest("[data-play]");if(f){let id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem("nx-favs",JSON.stringify(favs));render()}if(p)openGame(p.dataset.play)};
 $("#explore").onclick=()=>$("#sectionTitle").scrollIntoView({behavior:"smooth"});
-function openGame(id){if(window.sigeonRequireLogin&&!window.sigeonSession){showAccountGate();return}active=id;sessionStarted=Date.now();recent=[id,...recent.filter(x=>x!==id)].slice(0,15);localStorage.setItem("nx-recent",JSON.stringify(recent));let g=games.find(x=>x.id===id);$("#gameTitle").textContent=g.name;$("#description").textContent=g.desc;$("#playing").textContent="NOW PLAYING · "+g.cat.toUpperCase();$("#overlay").classList.add("open");launch(id)}
+function openGame(id){if(window.sigeonRequireLogin&&!window.sigeonSession){showAccountGate();return}window.activeGameForLeaderboard=id;active=id;sessionStarted=Date.now();recent=[id,...recent.filter(x=>x!==id)].slice(0,15);localStorage.setItem("nx-recent",JSON.stringify(recent));let g=games.find(x=>x.id===id);$("#gameTitle").textContent=g.name;$("#description").textContent=g.desc;$("#playing").textContent="NOW PLAYING · "+g.cat.toUpperCase();$("#overlay").classList.add("open");launch(id)}
 function closeGame(){
  if(!active&&!$("#overlay").classList.contains("open"))return;
  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
@@ -974,6 +974,7 @@ clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEvent
 /* Supabase player accounts + per-game global leaderboards.
    The public anon key belongs in the browser; never put a service-role key here. */
 (()=>{
+ window.sigeonGames=games;
  const url=window.SIGEON_SUPABASE_URL||"",key=window.SIGEON_SUPABASE_ANON_KEY||"";
  const configured=url.startsWith("https://")&&key&&!key.includes("PASTE_YOUR_");
  window.sigeonRequireLogin=!!configured;
