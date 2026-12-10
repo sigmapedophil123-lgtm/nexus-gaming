@@ -1004,12 +1004,33 @@ clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEvent
   const {data,error}=await client.from("player_profiles").select("username").eq("id",session.user.id).maybeSingle();
   if(error){authMessage("Could not load player profile: "+error.message,true);showAccountGate();return}
   const username=data?.username||session.user.user_metadata?.username||"PLAYER";
+  window.sigeonUsername=username;
   const avatar=byId("accountAvatar")||document.querySelector(".avatar");
   if(avatar){avatar.textContent=username.slice(0,1).toUpperCase();avatar.title=username}
   const chip=document.querySelector(".player-chip");
   if(chip)chip.title="Signed in as "+username;
   hideAccountGate();
  }
+
+ async function openAccountPanel(){
+  const session=window.sigeonSession;if(!session){showAccountGate();return}
+  const username=window.sigeonUsername||session.user.user_metadata?.username||"PLAYER";
+  byId("accountPanelTitle").textContent=username;
+  byId("accountEmailText").textContent=session.user.email||"";
+  const progress=profileProgress();
+  byId("statLevel").textContent=progress.level.toLocaleString();
+  byId("statXp").textContent=Number(profile.xp||0).toLocaleString();
+  byId("statGames").textContent=Number(profile.totalGames||0).toLocaleString();
+  byId("statStreak").textContent=Number(profile.streak||0).toLocaleString()+" days";
+  byId("statScores").textContent="…";byId("statBest").textContent="…";
+  byId("accountPanelMessage").textContent="";
+  byId("accountPanel").classList.add("open");document.body.style.overflow="hidden";
+  const {count,error}=await client.from("game_scores").select("id",{count:"exact",head:true}).eq("user_id",session.user.id);
+  byId("statScores").textContent=error?"—":Number(count||0).toLocaleString();
+  const best=await client.from("game_scores").select("score").eq("user_id",session.user.id).order("score",{ascending:false}).limit(1).maybeSingle();
+  byId("statBest").textContent=best.data?niceScore(best.data.score):"—";
+ }
+ function closeAccountPanel(){byId("accountPanel").classList.remove("open");document.body.style.overflow=""}
  async function refreshLeaderboard(){
   const rows=byId("leaderboardRows");rows.innerHTML="<p>Loading scores...</p>";
   const {data,error}=await client.from("game_scores").select("score,user_id").eq("game_id",leaderboardGame).order("score",{ascending:false}).limit(25);
@@ -1036,6 +1057,10 @@ clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEvent
   const mode=e.target.closest("[data-auth-mode]");if(mode)setAuthMode(mode.dataset.authMode);
   if(e.target.closest("#leaderboard")){e.preventDefault();openLeaderboard()}
   if(e.target.closest("#leaderboardClose"))panel.classList.remove("open");
+  if(e.target.closest("#openAccount")||e.target.closest(".player-chip")){e.preventDefault();openAccountPanel()}
+  if(e.target.closest("#accountPanelClose"))closeAccountPanel();
+  if(e.target.closest("#accountSignOut")){client.auth.signOut().then(({error})=>{if(error){byId("accountPanelMessage").textContent=error.message;return}closeAccountPanel();window.sigeonUsername=null;showAccountGate();authMessage("You have been logged out.")})}
+
  });
  byId("accountForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!client)return;
