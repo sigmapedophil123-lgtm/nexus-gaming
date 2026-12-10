@@ -125,6 +125,7 @@ function closeGame(){
  if(!active&&!$("#overlay").classList.contains("open"))return;
  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
  $("#overlay .window").classList.remove("is-fullscreen");syncFullscreenButton();
+ if(window.sigeonAutoSubmitScore)window.sigeonAutoSubmitScore();
  finishSession();
  if(clean){try{clean()}catch(err){console.error("Game cleanup:",err)}}
  clean=null;
@@ -1081,20 +1082,34 @@ clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEvent
   }catch(err){authMessage(err.message||"Something went wrong. Please try again.",true)}
   finally{byId("accountSubmit").disabled=false}
  });
- byId("scoreForm").addEventListener("submit",async e=>{
-  e.preventDefault();const session=window.sigeonSession;if(!session){showAccountGate();return}
-  const score=Number(byId("scoreValue").value);
-  if(!Number.isSafeInteger(score)||score<0){byId("leaderboardMessage").textContent="Enter a whole-number score.";return}
-  const submit=byId("scoreForm").querySelector("button");submit.disabled=true;
-  byId("leaderboardMessage").textContent="Posting score...";
+ async function autoSubmitCurrentScore(){
+  const session=window.sigeonSession,gameId=window.activeGameForLeaderboard;
+  if(!session||!gameId||!client)return;
+  const stage=byId("stage");
+  if(!stage)return;
+  const candidates=[...stage.querySelectorAll('[id*="Score"],[id="score"],[data-score]')];
+  let values=[];
+  for(const el of candidates){
+   const id=(el.id||"").toLowerCase();
+   if(id.includes("best")||id==="sgscore")continue;
+   const raw=el.getAttribute("data-score")||el.textContent||"";
+   const match=String(raw).replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);
+   if(match){const n=Number(match[0]);if(Number.isSafeInteger(n)&&n>=0)values.push(n)}
+  }
+  if(!values.length){
+   const text=stage.innerText||"";
+   const matches=[...text.matchAll(/(?:^|\b)SCORE\s*[:：]?\s*([0-9][0-9,]*)/gim)];
+   for(const m of matches){const n=Number(m[1].replace(/,/g,""));if(Number.isSafeInteger(n)&&n>=0)values.push(n)}
+  }
+  if(!values.length)return;
+  const score=Math.max(...values);
   try{
-   const {error}=await client.from("game_scores").upsert({game_id:leaderboardGame,user_id:session.user.id,score,updated_at:new Date().toISOString()},{onConflict:"game_id,user_id"});
+   const {error}=await client.from("game_scores").upsert({game_id:gameId,user_id:session.user.id,score,updated_at:new Date().toISOString()},{onConflict:"game_id,user_id"});
    if(error)throw error;
-   byId("leaderboardMessage").textContent="Score posted!";
-   await refreshLeaderboard();
-  }catch(err){byId("leaderboardMessage").textContent=err.message||"Could not post score."}
-  finally{submit.disabled=false}
- });
+   if(panel?.classList.contains("open")){byId("leaderboardMessage").textContent="Your score was saved automatically.";await refreshLeaderboard()}
+  }catch(err){console.error("Automatic leaderboard submission failed:",err);if(panel?.classList.contains("open"))byId("leaderboardMessage").textContent="Could not save score: "+(err.message||"try again later")}
+ }
+ window.sigeonAutoSubmitScore=autoSubmitCurrentScore;
  if(!configured||!window.supabase?.createClient){
   // Keep the arcade playable until the owner adds their Supabase project keys.
   if(gate){gate.classList.remove("open")}
