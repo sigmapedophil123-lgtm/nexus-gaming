@@ -120,7 +120,7 @@ document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{view="dis
 $("#search").oninput=e=>{query=e.target.value.toLowerCase();render()};$("#sort").onchange=e=>{sort=e.target.value;render()};
 $("#games").onclick=e=>{let f=e.target.closest("[data-fav]"),p=e.target.closest("[data-play]");if(f){let id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem("nx-favs",JSON.stringify(favs));render()}if(p)openGame(p.dataset.play)};
 $("#explore").onclick=()=>$("#sectionTitle").scrollIntoView({behavior:"smooth"});
-function openGame(id){active=id;sessionStarted=Date.now();recent=[id,...recent.filter(x=>x!==id)].slice(0,15);localStorage.setItem("nx-recent",JSON.stringify(recent));let g=games.find(x=>x.id===id);$("#gameTitle").textContent=g.name;$("#description").textContent=g.desc;$("#playing").textContent="NOW PLAYING · "+g.cat.toUpperCase();$("#overlay").classList.add("open");launch(id)}
+function openGame(id){if(window.sigeonRequireLogin&&!window.sigeonSession){showAccountGate();return}active=id;sessionStarted=Date.now();recent=[id,...recent.filter(x=>x!==id)].slice(0,15);localStorage.setItem("nx-recent",JSON.stringify(recent));let g=games.find(x=>x.id===id);$("#gameTitle").textContent=g.name;$("#description").textContent=g.desc;$("#playing").textContent="NOW PLAYING · "+g.cat.toUpperCase();$("#overlay").classList.add("open");launch(id)}
 function closeGame(){
  if(!active&&!$("#overlay").classList.contains("open"))return;
  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
@@ -969,3 +969,115 @@ let animation=0;function loop(){if(!root.isConnected||!root.querySelector("#vCan
 clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEventListener("click",click);save()};
 }
 
+
+
+/* Supabase player accounts + per-game global leaderboards.
+   The public anon key belongs in the browser; never put a service-role key here. */
+(()=>{
+ const url=window.SIGEON_SUPABASE_URL||"",key=window.SIGEON_SUPABASE_ANON_KEY||"";
+ const configured=url.startsWith("https://")&&key&&!key.includes("PASTE_YOUR_");
+ window.sigeonRequireLogin=!!configured;
+ window.sigeonSession=null;
+ let client=null,authMode="login",leaderboardGame=null;
+ const byId=id=>document.getElementById(id);
+ const gate=byId("accountGate"),panel=byId("leaderboardPanel");
+ function showAccountGate(){if(gate)gate.classList.add("open");document.body.style.overflow="hidden"}
+ function hideAccountGate(){if(gate)gate.classList.remove("open");document.body.style.overflow=""}
+ window.showAccountGate=showAccountGate;
+ function authMessage(message,error=false){const el=byId("accountMessage");if(el){el.textContent=message;el.style.color=error?"#ff9b9b":"#8edcff"}}
+ function setAuthMode(mode){
+  authMode=mode;
+  document.querySelectorAll("[data-auth-mode]").forEach(b=>b.classList.toggle("active",b.dataset.authMode===mode));
+  byId("usernameWrap").hidden=mode!=="signup";
+  byId("accountUsername").required=mode==="signup";
+  byId("accountPassword").autocomplete=mode==="signup"?"new-password":"current-password";
+  byId("accountSubmit").textContent=mode==="signup"?"CREATE ACCOUNT":"LOG IN";
+  byId("accountTitle").textContent=mode==="signup"?"Create your player account.":"Welcome to the arena.";
+  authMessage("");
+ }
+ function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ function niceScore(n){return Number(n).toLocaleString()}
+ async function loadPlayer(session){
+  window.sigeonSession=session;
+  if(!session){showAccountGate();return}
+  const {data,error}=await client.from("player_profiles").select("username").eq("id",session.user.id).maybeSingle();
+  if(error){authMessage("Could not load player profile: "+error.message,true);showAccountGate();return}
+  const username=data?.username||session.user.user_metadata?.username||"PLAYER";
+  const avatar=byId("accountAvatar")||document.querySelector(".avatar");
+  if(avatar){avatar.textContent=username.slice(0,1).toUpperCase();avatar.title=username}
+  const chip=document.querySelector(".player-chip");
+  if(chip)chip.title="Signed in as "+username;
+  hideAccountGate();
+ }
+ async function refreshLeaderboard(){
+  const rows=byId("leaderboardRows");rows.innerHTML="<p>Loading scores...</p>";
+  const {data,error}=await client.from("game_scores").select("score,user_id").eq("game_id",leaderboardGame).order("score",{ascending:false}).limit(25);
+  if(error){rows.innerHTML='<p class="account-message">Could not load leaderboard: '+escapeText(error.message)+'</p>';return}
+  if(!data?.length){rows.innerHTML="<p>No scores yet. Be the first to claim the top spot!</p>";return}
+  const ids=[...new Set(data.map(x=>x.user_id))];
+  const {data:profiles}=await client.from("player_profiles").select("id,username").in("id",ids);
+  const names=new Map((profiles||[]).map(p=>[p.id,p.username]));
+  rows.innerHTML=data.map((entry,index)=>'<div class="leaderboard-row"><span class="leaderboard-rank">#'+(index+1)+'</span><span class="leaderboard-player">'+escapeText(names.get(entry.user_id)||"Unknown player")+'</span><b class="leaderboard-score">'+niceScore(entry.score)+'</b></div>').join("");
+ }
+ async function openLeaderboard(){
+  if(!window.sigeonSession){showAccountGate();return}
+  if(!window.activeGameForLeaderboard){return}
+  leaderboardGame=window.activeGameForLeaderboard;
+  const game=(window.sigeonGames||[]).find(g=>g.id===leaderboardGame);
+  byId("leaderboardTitle").textContent="Leaderboard";
+  byId("leaderboardGameName").textContent=game?game.name:leaderboardGame;
+  byId("leaderboardMessage").textContent="";
+  byId("scoreValue").value="";
+  panel.classList.add("open");
+  await refreshLeaderboard();
+ }
+ document.addEventListener("click",e=>{
+  const mode=e.target.closest("[data-auth-mode]");if(mode)setAuthMode(mode.dataset.authMode);
+  if(e.target.closest("#leaderboard")){e.preventDefault();openLeaderboard()}
+  if(e.target.closest("#leaderboardClose"))panel.classList.remove("open");
+ });
+ byId("accountForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!client)return;
+  const email=byId("accountEmail").value.trim(),password=byId("accountPassword").value;
+  const username=byId("accountUsername").value.trim();
+  byId("accountSubmit").disabled=true;authMessage(authMode==="signup"?"Creating your account...":"Logging you in...");
+  try{
+   if(authMode==="signup"){
+    if(!/^[A-Za-z0-9_]{3,18}$/.test(username)){authMessage("Username must be 3–18 characters: letters, numbers or underscores.",true);return}
+    const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});
+    if(error)throw error;
+    if(data.session){await loadPlayer(data.session);authMessage("Account created. Welcome, "+username+"!")}
+    else authMessage("Account created! Check your email to confirm it, then log in here.");
+   }else{
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error)throw error;await loadPlayer(data.session);
+   }
+  }catch(err){authMessage(err.message||"Something went wrong. Please try again.",true)}
+  finally{byId("accountSubmit").disabled=false}
+ });
+ byId("scoreForm").addEventListener("submit",async e=>{
+  e.preventDefault();const session=window.sigeonSession;if(!session){showAccountGate();return}
+  const score=Number(byId("scoreValue").value);
+  if(!Number.isSafeInteger(score)||score<0){byId("leaderboardMessage").textContent="Enter a whole-number score.";return}
+  const submit=byId("scoreForm").querySelector("button");submit.disabled=true;
+  byId("leaderboardMessage").textContent="Posting score...";
+  try{
+   const {error}=await client.from("game_scores").upsert({game_id:leaderboardGame,user_id:session.user.id,score,updated_at:new Date().toISOString()},{onConflict:"game_id,user_id"});
+   if(error)throw error;
+   byId("leaderboardMessage").textContent="Score posted!";
+   await refreshLeaderboard();
+  }catch(err){byId("leaderboardMessage").textContent=err.message||"Could not post score."}
+  finally{submit.disabled=false}
+ });
+ if(!configured||!window.supabase?.createClient){
+  // Keep the arcade playable until the owner adds their Supabase project keys.
+  if(gate){gate.classList.remove("open")}
+  console.info("Sigeon Pex accounts are waiting for Supabase project URL and public anon key.");
+  return;
+ }
+ client=window.supabase.createClient(url,key);
+ setAuthMode("login");
+ showAccountGate();
+ client.auth.onAuthStateChange((_event,session)=>{window.sigeonSession=session; if(session)queueMicrotask(()=>loadPlayer(session));else showAccountGate()});
+ client.auth.getSession().then(({data,error})=>{if(error){authMessage(error.message,true);showAccountGate()}else loadPlayer(data.session)});
+})();
