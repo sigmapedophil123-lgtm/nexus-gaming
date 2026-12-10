@@ -422,3 +422,24 @@ body:has(.overlay.open){overflow:hidden}
 .ls-actions button:hover{background:#44202a;border-color:#bd5968}
 .last-signal .og-help{color:#8f8889;font-size:11px}
 @media(max-width:560px){.ls-top{flex-direction:column}.ls-objective{display:flex;justify-content:space-between;width:100%;text-align:left}.ls-readout{flex-direction:column}.ls-actions button{flex:1;min-width:110px}}
+
+/* First-person house horror rebuild */
+.last-signal.ls-house{background:linear-gradient(145deg,#171516,#08090b 68%);border:1px solid #443638;color:#eee5df;padding:clamp(10px,2vw,20px)}
+.ls-house .ls-top h2{color:#f3e8df;text-shadow:0 0 22px #8f182b;letter-spacing:1.4px}
+.ls-gameframe{position:relative;max-width:100%;overflow:hidden;border:1px solid #544548;background:#030304;box-shadow:0 14px 40px #000b}
+#lsCanvas{display:block;width:100%;height:auto;max-height:62vh;aspect-ratio:39/22;background:#030304;cursor:crosshair;touch-action:pan-y}
+.ls-crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#e9e4dc99;font:20px monospace;pointer-events:none;text-shadow:0 0 5px #000}
+.ls-start{position:absolute;inset:0;display:grid;place-items:center;background:#030304d9;backdrop-filter:blur(4px);transition:opacity .25s}
+.ls-start.gone{opacity:0;pointer-events:none}
+.ls-start-card{max-width:440px;padding:24px;text-align:center;background:#111014ed;border:1px solid #60424a;box-shadow:0 0 60px #000;border-radius:12px}
+.ls-start-card small{font:800 10px monospace;letter-spacing:3px;color:#c27d7d}
+.ls-start-card h3{font:900 clamp(22px,4vw,34px) monospace;color:#f0e5e0;margin:12px 0}
+.ls-start-card p{color:#bdb2ae;font-size:13px;line-height:1.6}
+.ls-start-card button{background:#722432;border:1px solid #c46b78;color:#fff;padding:12px 20px;border-radius:7px;font-weight:900;cursor:pointer}
+.ls-house .ls-inventory{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+.ls-house .ls-inventory span{flex:1;min-width:120px;padding:9px 10px;background:#171416;border:1px solid #403437;border-radius:6px;color:#cfc4bf;font:800 10px monospace}
+.ls-house .ls-inventory b{float:right;color:#e3c27b}
+.ls-house .ls-actions button{background:#21191b;border-color:#68434b}
+.ls-house .ls-touch{display:none;gap:7px;justify-content:center;margin-top:10px}
+.ls-house .ls-touch button{min-width:48px;min-height:42px;border:1px solid #75505a;background:#21191d;color:#fff;border-radius:8px;font-weight:900}
+@media(max-width:600px){.ls-house .ls-touch{display:flex}.ls-house .ls-objective{display:flex;gap:14px}.ls-house .ls-inventory span{min-width:100px}}
