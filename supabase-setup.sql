@@ -64,3 +64,10 @@ drop trigger if exists keep_game_score_personal_best on public.game_scores;
 create trigger keep_game_score_personal_best
 before update on public.game_scores
 for each row execute procedure public.keep_personal_best();
+
+-- Explicit API permissions required by Supabase's Data API.
+grant usage on schema public to anon, authenticated;
+grant select on public.player_profiles to anon, authenticated;
+grant insert, update on public.player_profiles to authenticated;
+grant select on public.game_scores to anon, authenticated;
+grant insert, update on public.game_scores to authenticated;
