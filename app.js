@@ -1087,7 +1087,7 @@ clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEvent
   if(!session||!gameId||!client)return;
   const stage=byId("stage");
   if(!stage)return;
-  const candidates=[...stage.querySelectorAll('[id*="Score"],[id="score"],[data-score]')];
+  const candidates=[...stage.querySelectorAll('[id*="score" i],[class*="score" i],[data-score]')];
   let values=[];
   for(const el of candidates){
    const id=(el.id||"").toLowerCase();
