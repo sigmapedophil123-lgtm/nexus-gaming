@@ -1045,7 +1045,7 @@ clean=()=>{clearInterval(timer);cancelAnimationFrame(animation);root.removeEvent
   try{
    if(authMode==="signup"){
     if(!/^[A-Za-z0-9_]{3,18}$/.test(username)){authMessage("Username must be 3–18 characters: letters, numbers or underscores.",true);return}
-    const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});
+    const {data,error}=await client.auth.signUp({email,password,options:{data:{username},emailRedirectTo:window.location.origin+window.location.pathname}});
     if(error)throw error;
     if(data.session){await loadPlayer(data.session);authMessage("Account created. Welcome, "+username+"!")}
     else authMessage("Account created! Check your email to confirm it, then log in here.");
