@@ -43,3 +43,24 @@ $$;
 drop trigger if exists on_auth_user_created_player_profile on auth.users;
 create trigger on_auth_user_created_player_profile
 after insert on auth.users for each row execute procedure public.create_player_profile();
+
+-- Usernames are unique regardless of capitalization.
+create unique index if not exists player_profiles_username_lower_unique
+on public.player_profiles (lower(username));
+
+-- Keep each player's personal best; a later lower score cannot erase it.
+create or replace function public.keep_personal_best()
+returns trigger language plpgsql
+as $$
+begin
+  if new.score < old.score then
+    new.score := old.score;
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+drop trigger if exists keep_game_score_personal_best on public.game_scores;
+create trigger keep_game_score_personal_best
+before update on public.game_scores
+for each row execute procedure public.keep_personal_best();
